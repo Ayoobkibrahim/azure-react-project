@@ -4,6 +4,9 @@
 backend/node_modules/
 backend/npm-debug.log*
 backend/.env
+backend/package-lock.json
+
+
 
 # ======================
 # React (Frontend)
@@ -16,6 +19,7 @@ frontend/.env.local
 frontend/.env.development.local
 frontend/.env.test.local
 frontend/.env.production.local
+frontend/package-lock.json
 
 # ======================
 # Logs
@@ -34,3 +38,4 @@ Thumbs.db
 # Coverage
 # ======================
 coverage/
+
