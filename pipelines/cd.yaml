@@ -3,7 +3,7 @@ trigger: none
 resources:
   pipelines:
     - pipeline: ciPipeline
-      source: azure-devops-learning-CI
+      source: azure-react-ci
       trigger:
         branches:
           include:
