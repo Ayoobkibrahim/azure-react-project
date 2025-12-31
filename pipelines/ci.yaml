@@ -38,7 +38,7 @@ steps:
 
 - script: | 
     cd frontend
-    npm test -- --watch=false
+    CI=true npm test
   displayName: Run unit tests
 
 - script: |
