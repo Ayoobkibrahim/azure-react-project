@@ -25,22 +25,21 @@ steps:
     versionSpec: $(NODE_VERSION)
   displayName: Use Node.js
 
-- task: SonarCloudPrepare@1
-  inputs: 
-    SonarCloud: 'sonarcloud-connection'
-    organization: 'ayoob-devops-org'
-    scannerMode: 'CLI'
-    configMode: 'manual'
-    cliProjectKey: 'azure-react-project'
-    cliProjectName: 'azure-react-project'
-    cliSources: 'frontend/src'
-  displayName: Prepare SonarCloud
-
 
 - script: |
     cd frontend
     npm install
   displayName: Install Dependencies
+
+- script: |
+    npm install -g sonar-scanner
+    sonar-scanner \
+      -Dsonar.projectKey=azure-react-project \
+      -Dsonar.organization=ayoob-devops-org \
+      -Dsonar.sources=frontend/src \
+      -Dsonar.host.url=https://sonarcloud.io \
+      -Dsonar.login=$(SONAR_TOKEN)
+  displayName: Run SonarCloud Scan
 
 - script: |
     cd frontend
@@ -51,15 +50,6 @@ steps:
     cd frontend
     npm test -- --watch=false
   displayName: Run unit tests
-
-
-- task: SonarCloudAnalyze@1
-  displayName: Run SonarCloud analysis
-
-- task: SonarCloudPublish@1
-  inputs:
-    pollingTimeoutSec: '300'
-  displayName: Publish Quality Gate
 
 
 - script: |
