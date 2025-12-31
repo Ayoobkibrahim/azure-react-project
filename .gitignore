@@ -1,0 +1,41 @@
+# ======================
+# Node.js (Backend)
+# ======================
+backend/node_modules/
+backend/npm-debug.log*
+backend/.env
+backend/package-lock.json
+
+
+
+# ======================
+# React (Frontend)
+# ======================
+frontend/node_modules/
+frontend/build/
+frontend/npm-debug.log*
+frontend/.env
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+frontend/package-lock.json
+
+# ======================
+# Logs
+# ======================
+*.log
+
+# ======================
+# OS / Editor
+# ======================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ======================
+# Coverage
+# ======================
+coverage/
+
