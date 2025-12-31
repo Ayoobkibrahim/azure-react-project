@@ -25,6 +25,17 @@ steps:
     versionSpec: $(NODE_VERSION)
   displayName: Use Node.js
 
+- task: SonarCloudPrepare@2
+  inputs: 
+    SonarCloud: 'sonarcloud-connection'
+    organization: 'ayoob-devops-org'
+    scannerMode: 'CLI'
+    configMode: 'manual'
+    cliProjectKey: 'azure-react-project'
+    cliProjectName: 'azure-react-project'
+    cliSources: 'frontend/src'
+  displayName: Prepare SonarCloud
+
 
 - script: |
     cd frontend
@@ -41,17 +52,6 @@ steps:
     npm test -- --watch=false
   displayName: Run unit tests
 
-
-- task: SonarCloudPrepare@2
-  inputs: 
-    SonarCloud: 'sonarcloud-connection'
-    organization: 'ayoob-devops-org'
-    scannerMode: 'CLI'
-    configMode: 'manual'
-    cliProjectKey: 'azure-react-project'
-    cliProjectName: 'azure-react-project'
-    cliSources: 'frontend/src'
-  displayName: Prepare SonarCloud
 
 - task: SonarCloudAnalyze@2
   displayName: Run SonarCloud analysis
