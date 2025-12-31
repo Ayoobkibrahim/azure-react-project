@@ -25,7 +25,7 @@ steps:
     versionSpec: $(NODE_VERSION)
   displayName: Use Node.js
 
-- task: SonarCloudPrepare@1
+- task: SonarCloudPrepare@2
   inputs: 
     SonarCloud: 'sonarcloud-connection'
     organization: 'ayoob-devops-org'
@@ -53,10 +53,10 @@ steps:
   displayName: Run unit tests
 
 
-- task: SonarCloudAnalyze@1
+- task: SonarCloudAnalyze@2
   displayName: Run SonarCloud analysis
 
-- task: SonarCloudPublish@1
+- task: SonarCloudPublish@2
   inputs:
     pollingTimeoutSec: '300'
   displayName: Publish Quality Gate
