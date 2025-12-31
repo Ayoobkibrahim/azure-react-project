@@ -41,7 +41,7 @@ steps:
     npm test -- --watch=false
   displayName: Run unit tests
 
-  - script: |
+- script: |
     npm install -g sonar-scanner
     sonar-scanner \
       -Dsonar.projectKey=azure-react-project \
