@@ -1,0 +1,51 @@
+trigger: none   
+
+resources:
+  pipelines:
+    - pipeline: ciPipeline
+      source: azure-devops-learning-CI
+      trigger:
+        branches:
+          include:
+            - main
+
+parameters:
+- name: ENVIRONMENT
+  displayName: Select Environment
+  type: string
+  default: dev
+  values:
+    - dev
+    - stage
+    - prod
+
+pool:
+  name: ayoob-self-hosted
+
+variables:
+  HELM_RELEASE_NAME: react-app
+  HELM_NAMESPACE: $(ENVIRONMENT)
+
+stages:
+- stage: Deploy
+  displayName: Deploy to $(ENVIRONMENT)
+  jobs:
+  - job: HelmDeploy
+    displayName: Helm Deployment
+    steps:
+
+    - download: ciPipeline
+      artifact: react-app
+      displayName: Download Helm chart artifact
+
+    - script: |
+        ls -lh
+        tar -xzf react-app-*.tgz
+      displayName: Extract Helm chart
+
+    - script: |
+        helm upgrade --install $(HELM_RELEASE_NAME) ./react-app \
+          --namespace $(HELM_NAMESPACE) \
+          --create-namespace \
+          --set image.tag=$(Build.BuildId)
+      displayName: Helm Upgrade / Install
