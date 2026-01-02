@@ -32,7 +32,11 @@ stages:
       displayName: Verify Helm artifact
 
     - script: |
-        CHART_FILE=$(ls $(Pipeline.Workspace)/ciPipeline/react-app/*.tgz)
+        cd $(Pipeline.Workspace)/ciPipeline/react-app
+
+        CHART_FILE=$(ls *.tgz | sort -V | tail -n 1)
+        echo "Using chart: $CHART_FILE"
+
         helm upgrade --install $(HELM_RELEASE_NAME) \
           $CHART_FILE \
           --namespace $(HELM_NAMESPACE) \
