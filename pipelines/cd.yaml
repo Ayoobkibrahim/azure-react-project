@@ -32,10 +32,11 @@ stages:
       displayName: Verify Helm artifact
 
     - script: |
+        CHART_FILE=$(ls $(Pipeline.Workspace)/ciPipeline/react-app/*.tgz)
         helm upgrade --install $(HELM_RELEASE_NAME) \
-          $(Pipeline.Workspace)/ciPipeline/react-app/frontend-*.tgz \
+          $CHART_FILE \
           --namespace $(HELM_NAMESPACE) \
           --create-namespace \
-          --set image.repository=$(IMAGE_REPOSITORY) \
+          --set image.repository=ayoobki/react-app \
           --set image.tag=$(resources.pipeline.ciPipeline.runID)
       displayName: Helm Upgrade / Install
