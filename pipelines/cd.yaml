@@ -1,4 +1,4 @@
-trigger: none   
+trigger: none
 
 resources:
   pipelines:
@@ -35,17 +35,15 @@ stages:
     steps:
 
     - download: ciPipeline
-      artifact: react-app
+      artifact: helm-chart
       displayName: Download Helm chart artifact
 
     - script: |
         ls -lh
-        tar -xzf react-app-*.tgz
-      displayName: Extract Helm chart
 
-    - script: |
-        helm upgrade --install $(HELM_RELEASE_NAME) ./react-app \
+        helm upgrade --install $(HELM_RELEASE_NAME) \
+          ./react-app-$(resources.pipeline.ciPipeline.runID).tgz \
           --namespace $(HELM_NAMESPACE) \
           --create-namespace \
-          --set image.tag=$(Build.BuildId)
+          --set image.tag=$(resources.pipeline.ciPipeline.runID)
       displayName: Helm Upgrade / Install
