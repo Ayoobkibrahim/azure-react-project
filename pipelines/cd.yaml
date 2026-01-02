@@ -29,6 +29,7 @@ stages:
       displayName: Download Helm chart artifact
 
     - script: |
+        cd $(Pipeline.Workspace)/ciPipeline/react-app
         ls -lh
         tar -xzf frontend-*.tgz
       displayName: Extract Helm chart
