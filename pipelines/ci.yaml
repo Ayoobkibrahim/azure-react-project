@@ -13,7 +13,6 @@ variables:
   NODE_VERSION: '18.x'
   IMAGE_NAME: ayoobki/react-app
   HELM_CHART_NAME: react-app
-  HELM_CHART_PATH: helm
 
 steps:
 
@@ -78,6 +77,6 @@ steps:
 
 - task: PublishBuildArtifacts@1
   inputs:
-    pathToPublish: '*.tgz'
+    pathToPublish: '$(Build.SourcesDirectory)/frontend-*.tgz'
     artifactName: $(HELM_CHART_NAME)
   displayName: Publish Helm chart artifact
