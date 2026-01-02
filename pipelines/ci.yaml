@@ -4,25 +4,20 @@ trigger:
       - develop
       - main
 
-
 pool: 
   name: ayoob-self-hosted
-
 
 variables:
   NODE_VERSION: '18.x'
   IMAGE_NAME: ayoobki/react-app
 
 steps:
-
 - checkout: self
-
 
 - task: NodeTool@0
   inputs:
     versionSpec: $(NODE_VERSION)
   displayName: Use Node.js
-
 
 - script: |
     cd frontend
@@ -66,7 +61,6 @@ steps:
     docker push $(IMAGE_NAME):$IMAGE_TAG
 
   displayName: Docker Build & Push
-
 
 - script: |
     mkdir -p helm-package
