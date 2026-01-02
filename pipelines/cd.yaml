@@ -4,7 +4,10 @@ resources:
   pipelines:
     - pipeline: ciPipeline
       source: azure-react-ci
-      trigger: true
+      trigger: 
+        branches: 
+          include:
+            - develop
 
 pool:
   name: ayoob-self-hosted
@@ -35,7 +38,6 @@ stages:
         cd $(Pipeline.Workspace)/ciPipeline/react-app
 
         CHART_FILE=$(ls *.tgz | sort -V | tail -n 1)
-        echo "Using chart: $CHART_FILE"
 
         helm upgrade --install $(HELM_RELEASE_NAME) \
           $CHART_FILE \
