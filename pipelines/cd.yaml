@@ -1,0 +1,46 @@
+trigger: none
+
+resources:
+  pipelines:
+    - pipeline: ciPipeline
+      source: azure-react-ci
+      trigger: true
+
+pool:
+  name: ayoob-self-hosted
+
+variables:
+  HELM_RELEASE_NAME: react-app
+  HELM_NAMESPACE: dev
+  IMAGE_REPOSITORY: ayoobki/react-app
+
+stages:
+- stage: Deploy
+  displayName: Deploy to Kubernetes (Dev)
+  jobs:
+  - job: HelmDeploy
+    displayName: Helm Deployment
+    steps:
+
+    - download: ciPipeline
+      artifact: react-app
+      displayName: Download Helm chart artifact
+
+    - script: |
+        echo "Listing downloaded artifacts:"
+        ls -lh $(Pipeline.Workspace)/ciPipeline/react-app
+      displayName: Verify Helm artifact
+
+    - script: |
+        cd $(Pipeline.Workspace)/ciPipeline/react-app
+
+        CHART_FILE=$(ls *.tgz | sort -V | tail -n 1)
+        echo "Using chart: $CHART_FILE"
+
+        helm upgrade --install $(HELM_RELEASE_NAME) \
+          $CHART_FILE \
+          --namespace $(HELM_NAMESPACE) \
+          --create-namespace \
+          --set image.repository=ayoobki/react-app \
+          --set image.tag=$(resources.pipeline.ciPipeline.runID)
+      displayName: Helm Upgrade / Install

@@ -1,0 +1,83 @@
+trigger:
+  branches:
+    include:
+      - develop
+      - main
+
+
+pool: 
+  name: ayoob-self-hosted
+
+
+variables:
+  NODE_VERSION: '18.x'
+  IMAGE_NAME: ayoobki/react-app
+  HELM_CHART_NAME: react-app
+
+steps:
+
+- checkout: self
+
+
+- task: NodeTool@0
+  inputs:
+    versionSpec: $(NODE_VERSION)
+  displayName: Use Node.js
+
+
+- script: |
+    cd frontend
+    npm install
+  displayName: Install Dependencies
+
+- script: |
+    cd frontend
+    npm run build
+  displayName: Build React app
+
+- script: | 
+    cd frontend
+    CI=true npm test
+  displayName: Run unit tests
+
+- script: |
+    npm install -g sonar-scanner
+    sonar-scanner \
+      -Dsonar.projectKey=azure-react-project \
+      -Dsonar.organization=ayoob-devops-org \
+      -Dsonar.sources=frontend/src \
+      -Dsonar.host.url=https://sonarcloud.io \
+      -Dsonar.login=$(SONAR_TOKEN)
+  displayName: Run SonarCloud Scan
+
+
+- script: |
+    echo "$(DOCKER_PASSWORD)" | docker login -u "$(DOCKER_USERNAME)" --password-stdin
+  displayName: Docker Login
+  env: 
+    DOCKER_USERNAME: $(DOCKER_USERNAME)
+    DOCKER_PASSWORD: $(DOCKER_PASSWORD)
+
+- script: |
+    IMAGE_TAG=$(Build.BuildId)
+    echo "Building image: $IMAGE_NAME:$IMAGE_TAG"
+
+    docker build -t $(IMAGE_NAME):$IMAGE_TAG -f frontend/Dockerfile frontend
+    docker tag $(IMAGE_NAME):$IMAGE_TAG $(IMAGE_NAME)
+
+    docker push $(IMAGE_NAME):$IMAGE_TAG
+
+  displayName: Docker Build & Push
+
+
+- script: |
+    mkdir -p helm-package
+    helm lint helm/frontend
+    helm package helm/frontend --version $(Build.BuildId) --destination helm-package
+  displayName: Package Helm Chart
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    pathToPublish: 'helm-package'
+    artifactName: $(HELM_CHART_NAME)
+  displayName: Publish Helm chart artifact
