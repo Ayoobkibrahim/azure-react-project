@@ -26,14 +26,12 @@ stages:
       displayName: Download Helm chart artifact
 
     - script: |
-        cd $(Pipeline.Workspace)/ciPipeline/react-app
-        ls -lh
-        tar -xzf frontend-*.tgz
-      displayName: Extract Helm chart
+        ls -lh $(Pipeline.Workspace)/ciPipeline/react-app
+      displayName: Verify Helm artifact
 
     - script: |
-        helm upgrade --install $(HELM_RELEASE_NAME) ./frontend \
-          $(Pipeline.Workspace)/ciPipeline/react-app/frontend \
+        helm upgrade --install $(HELM_RELEASE_NAME) \
+          $(Pipeline.Workspace)/ciPipeline/react-app \
           --namespace $(HELM_NAMESPACE) \
           --create-namespace \
           --set image.repository=ayoobki/react-app \
