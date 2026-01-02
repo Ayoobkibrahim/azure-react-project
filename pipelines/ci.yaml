@@ -71,12 +71,13 @@ steps:
 
 
 - script: |
+    mkdir -p helm-package
     helm lint helm/frontend
-    helm package helm/frontend --version $(Build.BuildId)
+    helm package helm/frontend --version $(Build.BuildId) --destination helm-package
   displayName: Package Helm Chart
 
 - task: PublishBuildArtifacts@1
   inputs:
-    pathToPublish: '$(Build.SourcesDirectory)/frontend-*.tgz'
+    pathToPublish: 'helm-package'
     artifactName: $(HELM_CHART_NAME)
   displayName: Publish Helm chart artifact
