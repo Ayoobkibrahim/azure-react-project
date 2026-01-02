@@ -32,9 +32,9 @@ stages:
       displayName: Extract Helm chart
 
     - script: |
-        helm upgrade --install react-app \
+        helm upgrade --install $(HELM_RELEASE_NAME) ./frontend \
           $(Pipeline.Workspace)/ciPipeline/react-app/frontend \
-          --namespace dev \
+          --namespace $(HELM_NAMESPACE) \
           --create-namespace \
           --set image.repository=ayoobki/react-app \
           --set image.tag=$(resources.pipeline.ciPipeline.runID)
