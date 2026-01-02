@@ -12,10 +12,11 @@ pool:
 variables:
   HELM_RELEASE_NAME: react-app
   HELM_NAMESPACE: dev
+  IMAGE_REPOSITORY: ayoobki/react-app
 
 stages:
 - stage: Deploy
-  displayName: Deploy to Kubernetes
+  displayName: Deploy to Kubernetes (Dev)
   jobs:
   - job: HelmDeploy
     displayName: Helm Deployment
@@ -26,14 +27,15 @@ stages:
       displayName: Download Helm chart artifact
 
     - script: |
+        echo "Listing downloaded artifacts:"
         ls -lh $(Pipeline.Workspace)/ciPipeline/react-app
       displayName: Verify Helm artifact
 
     - script: |
         helm upgrade --install $(HELM_RELEASE_NAME) \
-          $(Pipeline.Workspace)/ciPipeline/react-app \
+          $(Pipeline.Workspace)/ciPipeline/react-app/frontend-*.tgz \
           --namespace $(HELM_NAMESPACE) \
           --create-namespace \
-          --set image.repository=ayoobki/react-app \
+          --set image.repository=$(IMAGE_REPOSITORY) \
           --set image.tag=$(resources.pipeline.ciPipeline.runID)
       displayName: Helm Upgrade / Install
