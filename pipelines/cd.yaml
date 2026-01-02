@@ -9,41 +9,34 @@ resources:
           include:
             - main
 
-parameters:
-- name: ENVIRONMENT
-  displayName: Select Environment
-  type: string
-  default: dev
-  values:
-    - dev
-    - stage
-    - prod
-
 pool:
   name: ayoob-self-hosted
 
 variables:
   HELM_RELEASE_NAME: react-app
-  HELM_NAMESPACE: $(ENVIRONMENT)
+  HELM_NAMESPACE: dev
 
 stages:
 - stage: Deploy
-  displayName: Deploy to $(ENVIRONMENT)
+  displayName: Deploy to Kubernetes
   jobs:
   - job: HelmDeploy
     displayName: Helm Deployment
     steps:
 
     - download: ciPipeline
-      artifact: helm-chart
+      artifact: react-app
       displayName: Download Helm chart artifact
 
     - script: |
         ls -lh
+        tar -xzf frontend-*.tgz
+      displayName: Extract Helm chart
 
-        helm upgrade --install $(HELM_RELEASE_NAME) \
-          ./react-app-$(resources.pipeline.ciPipeline.runID).tgz \
+    - script: |
+        helm upgrade --install $(HELM_RELEASE_NAME) ./frontend \
           --namespace $(HELM_NAMESPACE) \
           --create-namespace \
+          --set image.repository=ayoobki/react-app \
           --set image.tag=$(resources.pipeline.ciPipeline.runID)
       displayName: Helm Upgrade / Install
