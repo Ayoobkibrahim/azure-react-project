@@ -4,10 +4,7 @@ resources:
   pipelines:
     - pipeline: ciPipeline
       source: azure-react-ci
-      trigger:
-        branches:
-          include:
-            - main
+      trigger: true
 
 pool:
   name: ayoob-self-hosted
