@@ -19,6 +19,11 @@ steps:
     versionSpec: $(NODE_VERSION)
   displayName: Use Node.js
 
+- task: npmAuthenticate@0
+  inputs:
+    workingFile: frontend/.npmrc
+  displayName: Authenticate npm (Azure Artifacts)
+
 - script: |
     cd frontend
     npm install
