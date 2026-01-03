@@ -19,6 +19,10 @@ steps:
     versionSpec: $(NODE_VERSION)
   displayName: Use Node.js
 
+- script: |
+    touch frontend/.npmrc
+  displayName: Create .npmrc file
+
 - task: npmAuthenticate@0
   inputs:
     workingFile: frontend/.npmrc
