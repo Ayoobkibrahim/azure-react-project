@@ -82,3 +82,4 @@ steps:
     pathToPublish: 'helm-package'
     artifactName: react-app
   displayName: Publish Helm chart artifact
+
