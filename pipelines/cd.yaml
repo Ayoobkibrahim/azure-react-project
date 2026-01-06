@@ -25,10 +25,6 @@ stages:
     displayName: Helm Deployment
     steps:
 
-    - download: ciPipeline
-      artifact: react-app
-      displayName: Download Helm chart artifact
-
     - script: |
         echo "Listing downloaded artifacts:"
         ls -lh $(Pipeline.Workspace)/ciPipeline/react-app

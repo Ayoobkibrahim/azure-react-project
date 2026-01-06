@@ -11,9 +11,6 @@ variables:
   NODE_VERSION: '18.x'
   IMAGE_NAME: ayoobki/react-app
 
-steps:
-- checkout: self
-
 - task: NodeTool@0
   inputs:
     versionSpec: $(NODE_VERSION)
