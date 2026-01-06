@@ -11,6 +11,8 @@ variables:
   NODE_VERSION: '18.x'
   IMAGE_NAME: ayoobki/react-app
 
+steps:
+
 - task: NodeTool@0
   inputs:
     versionSpec: $(NODE_VERSION)
@@ -79,3 +81,6 @@ variables:
     pathToPublish: 'helm-package'
     artifactName: react-app
   displayName: Publish Helm chart artifact
+
+
+
