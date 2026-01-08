@@ -4,83 +4,44 @@ trigger:
       - develop
       - main
 
+resources: 
+  repositories:
+    - repository: templates
+      type: git
+      name: azure-devops-templates
+
 pool: 
   name: ayoob-self-hosted
 
-variables:
-  NODE_VERSION: '18.x'
-  IMAGE_NAME: ayoobki/react-app
 
-steps:
+stages:
+- stage: CI
+  jobs: 
+  - job: Build
+    steps: 
+    
+    - template: ci/node-build.yaml@templates
+      parameters:
+        nodeVersion: '18.x'
+    
+    - template: ci/sonar-scan.yaml@templates
+      parameters:
+        projectKey: azure-react-project
+        organization: ayoob-devops-org
+        sourceDir: frontend/src
+    
+    - template: ci/docker-build-push.yaml@templates
+      parameters:
+        imageName: ayoobki/react-app
+        dockerfilePath: frontend/Dockerfile
+        contextPath: frontend
 
-- task: NodeTool@0
-  inputs:
-    versionSpec: $(NODE_VERSION)
-  displayName: Use Node.js
-
-- script: |
-    touch frontend/.npmrc
-  displayName: Create .npmrc file
-
-- task: npmAuthenticate@0
-  inputs:
-    workingFile: frontend/.npmrc
-  displayName: Authenticate npm (Azure Artifacts)
-
-- script: |
-    cd frontend
-    npm install
-  displayName: Install Dependencies
-
-- script: |
-    cd frontend
-    npm run build
-  displayName: Build React app
-
-- script: | 
-    cd frontend
-    CI=true npm test
-  displayName: Run unit tests
-
-- script: |
-    npm install -g sonar-scanner
-    sonar-scanner \
-      -Dsonar.projectKey=azure-react-project \
-      -Dsonar.organization=ayoob-devops-org \
-      -Dsonar.sources=frontend/src \
-      -Dsonar.host.url=https://sonarcloud.io \
-      -Dsonar.login=$(SONAR_TOKEN)
-  displayName: Run SonarCloud Scan
-
-
-- script: |
-    echo "$(DOCKER_PASSWORD)" | docker login -u "$(DOCKER_USERNAME)" --password-stdin
-  displayName: Docker Login
-  env: 
-    DOCKER_USERNAME: $(DOCKER_USERNAME)
-    DOCKER_PASSWORD: $(DOCKER_PASSWORD)
-
-- script: |
-    IMAGE_TAG=$(Build.BuildId)
-
-    docker build -t $(IMAGE_NAME):$IMAGE_TAG -f frontend/Dockerfile frontend
-    docker tag $(IMAGE_NAME):$IMAGE_TAG 
-
-    docker push $(IMAGE_NAME):$IMAGE_TAG
-
-  displayName: Docker Build & Push
-
-- script: |
-    mkdir -p helm-package
-    helm lint helm/frontend
-    helm package helm/frontend --version $(Build.BuildId) --destination helm-package
-  displayName: Package Helm Chart
-
-- task: PublishBuildArtifacts@1
-  inputs:
-    pathToPublish: 'helm-package'
-    artifactName: react-app
-  displayName: Publish Helm chart artifact
-
-
-
+    - script: |
+        helm lint helm/frontend
+        helm package helm/frontend --version $(Build.BuildId) --destination helm-package
+      displayName: Package Helm Chart
+    
+    - task: PublishBuildArtifacts@1
+      inputs:
+        pathToPublish: helm-package
+        artifactName: react-app
