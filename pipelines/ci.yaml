@@ -13,7 +13,6 @@ resources:
 pool: 
   name: ayoob-self-hosted
 
-
 stages:
 - stage: CI
   jobs: 
