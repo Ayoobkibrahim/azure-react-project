@@ -40,7 +40,7 @@ stages:
         helm package helm/frontend --version $(Build.BuildId) --destination helm-package
       displayName: Package Helm Chart
     
-    - task: PublishBuildArtifacts@1
+    - task: PublishPipelineArtifact@1
       inputs:
         pathToPublish: helm-package
         artifactName: react-app
