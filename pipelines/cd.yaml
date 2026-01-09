@@ -11,6 +11,9 @@ resources:
       type: git
       name: azure-devops-templates
 
+variables:
+  imageTag: ${{ resources.pipeline.ciPipeline.outputs['Build.dockerPush.imageTag'] }}
+
 pool:
   name: ayoob-self-hosted
 
@@ -33,4 +36,4 @@ stages:
               releaseName: react-app
               namespace: dev
               imageRepo: ayoobki/react-app
-              imageTag: ${{ resources.pipeline.ciPipeline.outputs['Build.dockerPush.imageTag'] }}
+              imageTag: $(imageTag)
