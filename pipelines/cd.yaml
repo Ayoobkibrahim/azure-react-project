@@ -5,6 +5,11 @@ resources:
     - pipeline: ciPipeline
       source: azure-react-ci
       trigger: true
+  
+  repositories:
+    - repository: templates
+      type: git
+      name: azure-devops-templates
 
 pool:
   name: ayoob-self-hosted
@@ -28,3 +33,4 @@ stages:
               releaseName: react-app
               namespace: dev
               imageRepo: ayoobki/react-app
+              imageTag: $(resources.pipeline.ciPipeline.outputs['Build.dockerPush.imageTag'])

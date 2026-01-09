@@ -22,6 +22,8 @@ stages:
     - template: ci/node-build.yaml@templates
       parameters:
         nodeVersion: '18.x'
+        workingDirectory: frontend
+        runTests: true
     
     - template: ci/sonar-scan.yaml@templates
       parameters:
