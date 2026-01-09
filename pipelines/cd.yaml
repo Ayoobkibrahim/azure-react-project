@@ -1,3 +1,6 @@
+variables:
+- group: react-app-secrets
+
 trigger: none
 
 resources:
@@ -31,6 +34,6 @@ stages:
           - template: cd/helm-deploy.yaml@templates
             parameters:
               releaseName: react-app
-              namespace: dev
-              imageRepo: ayoobki/react-app
+              namespace: $(KUBE_NAMESPACE)
+              imageRepo: $(IMAGE_REPO)
               imageTag: $(resources.pipeline.ciPipeline.runID)
