@@ -45,6 +45,17 @@ stages:
         helm lint helm/frontend
         helm package helm/frontend --version $(Build.BuildId) --destination helm-package
       displayName: Package Helm Chart
+
+    - task: UniversalPackages@0
+      displayName: Publish Helm Chart to Azure Artifacts
+      inputs: 
+        command: publish
+        publishDirectory: helm-package
+        feedsToUse: internal
+        vstsFeedPublish: react-artifacts
+        vstsFeedPackagePublish: react-helm-chart
+        versionOption: custom
+        versionPublish: $(Build.BuildId)
     
     - task: PublishPipelineArtifact@1
       inputs:
