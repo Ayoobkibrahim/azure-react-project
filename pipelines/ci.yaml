@@ -37,7 +37,7 @@ stages:
     
     - template: ci/docker-build-push.yaml@templates
       parameters:
-        imageName: ayoobki/react-app
+        imageName: $(IMAGE_REPO)
         dockerfilePath: frontend/Dockerfile
         contextPath: frontend
 
