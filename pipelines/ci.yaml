@@ -55,7 +55,7 @@ stages:
         vstsFeedPublish: react-artifacts
         vstsFeedPackagePublish: react-helm-chart
         versionOption: custom
-        versionPublish: $(Build.BuildId)
+        versionPublish: 1.0.$(Build.BuildId)
     
     - task: PublishPipelineArtifact@1
       inputs:
