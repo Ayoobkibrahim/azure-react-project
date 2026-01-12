@@ -27,9 +27,6 @@ stages:
         deploy:
           steps: 
           - script: |
-              cd $(Pipeline.Workspace)/ciPipeline/react-app
-              ls -lh
-            displayName: Verify Artifact
           
           - template: cd/kubeconfig-auth.yaml@templates
             parameters: 
