@@ -30,6 +30,10 @@ stages:
               cd $(Pipeline.Workspace)/ciPipeline/react-app
               ls -lh
             displayName: Verify Artifact
+          
+          - template: cd/kubeconfig-auth.yaml@templates
+            parameters: 
+              kubeconfigFile: kubeconfig-embedded
 
           - template: cd/helm-deploy.yaml@templates
             parameters:
