@@ -1,7 +1,6 @@
 variables:
 - group: react-app-secrets
 
-
 trigger:
   branches:
     include:
