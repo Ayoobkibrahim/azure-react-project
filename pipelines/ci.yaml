@@ -60,5 +60,3 @@ stages:
       inputs:
         pathToPublish: helm-package
         artifactName: react-app
-
-
