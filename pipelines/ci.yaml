@@ -1,0 +1,65 @@
+variables:
+- group: react-app-secrets
+
+trigger:
+  branches:
+    include:
+      - develop
+      - main
+
+resources: 
+  repositories:
+    - repository: templates
+      type: git
+      name: azure-devops-templates
+
+pool: 
+  name: ayoob-self-hosted
+
+stages:
+- stage: CI
+  jobs: 
+  - job: Build
+    steps: 
+    
+    - template: ci/node-build.yaml@templates
+      parameters:
+        nodeVersion: '18.x'
+        workingDirectory: frontend
+        runTests: true
+    
+    - template: ci/sonar-scan.yaml@templates
+      parameters:
+        projectKey: azure-react-project
+        organization: ayoob-devops-org
+        sourceDir: frontend/src
+    
+    - template: ci/docker-build-push.yaml@templates
+      parameters:
+        imageName: $(IMAGE_REPO)
+        dockerfilePath: frontend/Dockerfile
+        contextPath: frontend
+
+    - script: |
+        helm lint helm/frontend
+        helm package helm/frontend --version $(Build.BuildId) --destination helm-package
+      displayName: Package Helm Chart
+
+    - task: UniversalPackages@0
+      displayName: Publish Helm Chart to Azure Artifacts
+      inputs: 
+        command: publish
+        publishDirectory: helm-package
+        feedsToUse: internal
+        vstsFeedPublish: react-artifacts
+        vstsFeedPackagePublish: react-helm-chart
+        versionOption: custom
+        versionPublish: 1.0.$(Build.BuildId)
+    
+    - task: PublishPipelineArtifact@1
+      inputs:
+        pathToPublish: helm-package
+        artifactName: react-app
+
+
+

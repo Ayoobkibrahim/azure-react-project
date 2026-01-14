@@ -1,0 +1,39 @@
+variables:
+- group: react-app-secrets
+
+trigger: none
+
+resources:
+  pipelines:
+    - pipeline: ciPipeline
+      source: azure-react-ci
+      trigger: true
+  
+  repositories:
+    - repository: templates
+      type: git
+      name: azure-devops-templates
+
+pool:
+  name: ayoob-self-hosted
+
+stages:
+- stage: Deploy
+  jobs:
+  - deployment: HelmDeploy
+    environment: dev
+    strategy:
+      runOnce:
+        deploy:
+          steps: 
+          
+          - template: cd/kubeconfig-auth.yaml@templates
+            parameters: 
+              kubeconfigFile: kubeconfig-embedded
+
+          - template: cd/helm-deploy.yaml@templates
+            parameters:
+              releaseName: react-app
+              namespace: $(KUBE_NAMESPACE)
+              imageRepo: $(IMAGE_REPO)
+              imageTag: $(resources.pipeline.ciPipeline.runID)
